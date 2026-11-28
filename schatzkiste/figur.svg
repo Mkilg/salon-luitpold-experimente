@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000">
+  <!-- Gezeichnete Ersatzfigur für den Aufräum-Tyrannen. Augen, Brauen und Mund legt die Seite darüber. -->
+  <defs>
+    <linearGradient id="haut" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6b5446"/><stop offset="1" stop-color="#3d2e26"/></linearGradient>
+    <linearGradient id="mantel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a0710"/><stop offset="1" stop-color="#140204"/></linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f1d06a"/><stop offset="1" stop-color="#9a7414"/></linearGradient>
+  </defs>
+  <path d="M40,1000 Q60,760 300,700 L420,660 L580,660 L700,700 Q940,760 960,1000 Z" fill="url(#mantel)" stroke="#000" stroke-width="6"/>
+  <path d="M300,700 L500,860 L700,700" fill="none" stroke="#c9a227" stroke-width="14"/>
+  <rect x="430" y="560" width="140" height="120" fill="#3d2e26"/>
+  <ellipse cx="490" cy="400" rx="185" ry="235" fill="url(#haut)" stroke="#000" stroke-width="6"/>
+  <path d="M320,330 Q330,170 490,160 Q650,170 660,330 Q610,230 490,225 Q370,230 320,330 Z" fill="#1a120e"/>
+  <path d="M330,190 L345,70 L410,140 L490,40 L570,140 L635,70 L650,190 Z" fill="url(#gold)" stroke="#000" stroke-width="6" stroke-linejoin="round"/>
+  <circle cx="490" cy="150" r="16" fill="#b3000c"/><circle cx="400" cy="165" r="10" fill="#b3000c"/><circle cx="580" cy="165" r="10" fill="#b3000c"/>
+  <path d="M440,505 Q490,490 540,505" fill="none" stroke="#1a120e" stroke-width="8" stroke-linecap="round"/>
+</svg>

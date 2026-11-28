@@ -1,0 +1,453 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Der Aufräum-Tyrann</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Cinzel:wght@600;800&family=EB+Garamond:wght@500;700&family=UnifrakturMaguntia&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; }
+  html, body { overflow-x: hidden; overflow-x: clip; }
+  :root { --gold: #c9a227; --glut: #ff5a00; --blut: #b3000c; --stein: #1b1917; }
+  body {
+    margin: 0; min-height: 100vh; color: #e9dfc8; overflow-x: hidden;
+    font: 19px/1.35 "EB Garamond", Georgia, serif;
+    background:
+      radial-gradient(ellipse at 50% 110%, rgba(255,90,0,.35), transparent 55%),
+      radial-gradient(ellipse at 50% -10%, rgba(0,0,0,.9), transparent 60%),
+      repeating-linear-gradient(0deg, rgba(255,255,255,.025) 0 2px, transparent 2px 46px),
+      repeating-linear-gradient(90deg, rgba(0,0,0,.35) 0 3px, transparent 3px 92px),
+      linear-gradient(#26221f, #0c0a09);
+    background-attachment: fixed;
+  }
+  main { position: relative; max-width: 480px; margin: 0 auto; padding: 18px 16px 44px; }
+
+  /* Kopf: Wappen und Titel */
+  .kopf { display: flex; align-items: center; justify-content: center; gap: 12px; }
+  .wappen { width: 58px; height: 68px; flex: none; display: grid; place-items: center; font-size: 26px;
+            background: linear-gradient(#5a0008, #1a0003); border: 3px solid var(--gold);
+            clip-path: polygon(0 0, 100% 0, 100% 62%, 50% 100%, 0 62%);
+            box-shadow: inset 0 0 12px #000; animation: wappen 4s ease-in-out infinite; }
+  @keyframes wappen { 50% { filter: drop-shadow(0 0 8px var(--glut)) brightness(1.3); } }
+  h1 { margin: 0; font: 400 46px/1 "UnifrakturMaguntia", serif; color: var(--gold);
+       text-shadow: 0 2px 0 #000, 0 0 18px rgba(255,90,0,.7), 0 0 2px #000; transform: rotate(-2deg); }
+  .motto { margin: 6px 0 0; text-align: center; font: 600 12px/1.2 "Cinzel", serif; letter-spacing: 1.5px;
+           color: #b9a77c; text-transform: uppercase; }
+
+  /* Bühne */
+  .buehne { position: relative; margin: 22px 0 6px; aspect-ratio: 1 / 1.08; }
+  .thron { position: absolute; left: 50%; bottom: 4%; width: 118%; transform: translateX(-50%);
+           opacity: .9; filter: drop-shadow(0 0 14px rgba(255,90,0,.35)); }
+  .glanz { position: absolute; inset: 20% -10% -6%; pointer-events: none;
+           background: radial-gradient(ellipse at 50% 85%, rgba(255,110,0,.55), transparent 62%);
+           animation: flackerlicht 1.3s steps(5) infinite; }
+  @keyframes flackerlicht { 50% { opacity: .55; } 75% { opacity: .9; } }
+
+  .aufstieg { position: absolute; left: 4%; right: 4%; bottom: 6%; aspect-ratio: 1;
+              animation: aufstieg 2.6s cubic-bezier(.2,.8,.2,1.15) both; }
+  @keyframes aufstieg { 0% { transform: translateY(70%) scale(.6); filter: brightness(3) blur(3px); opacity: 0; }
+                        60% { opacity: 1; } 100% { transform: none; filter: none; } }
+  .sprung-ebene { width: 100%; height: 100%; transform-origin: 50% 60%; }
+  .sprung-ebene.sprung { animation: sprung .9s cubic-bezier(.3,1.6,.4,1) both; }
+  @keyframes sprung { 0% { transform: none; } 22% { transform: scale(1.55) translateY(8%); }
+                      40% { transform: scale(1.45) translateY(6%) rotate(-3deg); } 100% { transform: none; } }
+
+  .tyrann { position: relative; width: 100%; height: 100%; cursor: pointer; transform-origin: 50% 90%;
+            animation: herrschen 5s ease-in-out infinite; }
+  @keyframes herrschen { 0%,100% { transform: rotate(-2.5deg) scale(1); } 50% { transform: rotate(2.5deg) scale(1.05) translateY(-2%); } }
+  .tyrann img { width: 100%; height: 100%; display: block; object-fit: cover; user-select: none;
+                filter: contrast(1.3) saturate(.75) sepia(.3) brightness(.9) drop-shadow(0 0 18px rgba(255,80,0,.55)); }
+  /* Notschere für ein eigenes Foto (figur.webp) ohne freigestellte Fassung: grob ausgeschnitten */
+  .tyrann img.schere { clip-path: polygon(36% 9%, 45% 5%, 55% 4%, 64% 7%, 70% 14%, 71% 24%, 69% 32%, 70.5% 38%, 71.5% 42%, 70% 47%,
+                       66% 56%, 62% 63%, 63% 69%, 80% 74%, 92% 80%, 97% 88%, 100% 100%, 0 100%, 4% 88%, 10% 80%, 22% 74%,
+                       37% 69%, 39% 63%, 35% 55%, 32% 47%, 31% 41%, 32.5% 37%, 32% 30%, 31% 22%, 33% 14%); }
+
+  .tyrann.wut { animation: wut .1s steps(2) infinite; }
+  @keyframes wut { 0% { transform: translate(-9px,4px) rotate(-4deg) scale(1.1); } 100% { transform: translate(9px,-4px) rotate(4deg) scale(1.12); } }
+  .tyrann.besiegt { animation: besiegt 3s ease-in-out infinite; }
+  .tyrann.besiegt img { filter: grayscale(1) brightness(.7) contrast(1.1); }
+  @keyframes besiegt { 0%,100% { transform: translateY(22%) rotate(-8deg) scale(.88); } 50% { transform: translateY(24%) rotate(6deg) scale(.88); } }
+
+  .braue { position: absolute; height: 3.4%; width: 15%; background: #120806; border-radius: 40%;
+           box-shadow: 0 0 4px #000; transition: transform .2s; }
+  .braue.l { left: 33%; top: 33.4%; transform: rotate(19deg); }
+  .braue.r { left: 50.5%; top: 32.8%; transform: rotate(-19deg); }
+  .tyrann.wut .braue.l { transform: rotate(30deg) translateY(4px); }
+  .tyrann.wut .braue.r { transform: rotate(-30deg) translateY(4px); }
+  .tyrann.besiegt .braue.l { transform: rotate(-14deg) translateY(-4px); }
+  .tyrann.besiegt .braue.r { transform: rotate(14deg) translateY(-4px); }
+
+  .auge { position: absolute; width: 9%; aspect-ratio: 1; border-radius: 50%; transform: translate(-50%,-50%);
+          background: radial-gradient(circle, #fff 0 12%, #ff1a00 28%, rgba(255,0,0,0) 70%);
+          mix-blend-mode: screen; animation: gluehen 1.1s steps(3) infinite; }
+  .auge.l { left: 39.7%; top: 39.8%; }
+  .auge.r { left: 55.9%; top: 39.2%; }
+  @keyframes gluehen { 50% { opacity: .5; transform: translate(-50%,-50%) scale(1.5); } }
+  .tyrann.wut .auge { width: 13%; animation-duration: .3s; }
+  .tyrann.pruefend .auge { animation: scannen .8s ease-in-out infinite alternate; }
+  @keyframes scannen { from { margin-left: -2.5%; } to { margin-left: 2.5%; } }
+  .tyrann.besiegt .auge { display: none; }
+
+  .mund { position: absolute; left: 48.9%; top: 55.8%; width: 10%; height: 2.2%; background: #1a0000;
+          border-radius: 50%; transform: translate(-50%,-50%) scaleY(.2); opacity: 0; }
+  .tyrann.spricht .mund { opacity: 1; animation: labern .16s steps(2) infinite; }
+  @keyframes labern { 0% { transform: translate(-50%,-50%) scaleY(.4); } 100% { transform: translate(-50%,-50%) scaleY(2.8); } }
+
+  /* Flammen und Glut */
+  .flammen { position: absolute; left: -4%; right: -4%; bottom: 0; height: 26%; display: flex; align-items: flex-end;
+             justify-content: center; pointer-events: none; filter: blur(1px); }
+  .flamme { width: 13%; margin: 0 -2.5%; height: 70%; border-radius: 50% 50% 35% 35% / 70% 70% 30% 30%;
+            background: radial-gradient(ellipse at 50% 85%, #fff3b0 0 12%, #ffb000 25%, #ff4d00 50%, rgba(200,0,0,0) 72%);
+            transform-origin: 50% 100%; animation: lodern .5s ease-in-out infinite alternate; mix-blend-mode: screen; }
+  .flamme:nth-child(2n) { height: 95%; animation-duration: .37s; }
+  .flamme:nth-child(3n) { height: 82%; animation-duration: .44s; animation-delay: -.2s; }
+  @keyframes lodern { from { transform: scaleY(.8) skewX(-6deg); } to { transform: scaleY(1.15) skewX(6deg); } }
+  .buehne.wut .flamme { animation-duration: .18s; height: 130%; }
+  .glut { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+  .funke { position: absolute; bottom: 5%; width: 4px; height: 4px; border-radius: 50%; background: #ffb347;
+           box-shadow: 0 0 6px 2px #ff5a00; animation: funken linear infinite; opacity: 0; }
+  @keyframes funken { 0% { transform: translate(0,0); opacity: 0; } 10% { opacity: 1; }
+                      100% { transform: translate(var(--dx), -95vw); opacity: 0; } }
+
+  /* Sprechblase als Pergament */
+  .blase { position: absolute; top: -6px; left: 2%; max-width: 70%; z-index: 3; padding: 8px 14px;
+           font: 800 20px/1.1 "Cinzel", serif; color: #6b0000;
+           background: linear-gradient(#f3e3b5, #d9c08a); border: 2px solid #5a3a10; border-radius: 4px;
+           box-shadow: 4px 4px 0 #000, inset 0 0 12px rgba(90,58,16,.5); transform: rotate(-4deg);
+           animation: wehen 2.4s ease-in-out infinite; }
+  .blase::after { content: ""; position: absolute; right: 18%; bottom: -14px; border: 9px solid transparent;
+                  border-top: 12px solid #5a3a10; }
+  .blase.lang { font: 700 16px/1.25 "EB Garamond", Georgia, serif; color: #2a1606; }
+  @keyframes wehen { 50% { transform: rotate(-1.5deg) translateY(-3px); } }
+
+  .name { position: relative; z-index: 4; text-align: center; font: 900 15px "Cinzel Decorative", serif; letter-spacing: 2px; color: var(--gold);
+          text-shadow: 0 0 10px rgba(255,90,0,.8); }
+
+  /* Knöpfe */
+  .knoepfe { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 18px; }
+  .knopf { display: block; padding: 16px 8px; text-align: center; cursor: pointer; color: #f3e3b5;
+           font: 800 20px "Cinzel", serif; letter-spacing: 2px;
+           background: linear-gradient(#3a3532, #151312); border: 3px solid var(--gold); border-radius: 3px;
+           box-shadow: inset 0 0 0 2px #000, 0 5px 0 #000, 0 0 18px rgba(255,90,0,.25); }
+  .knopf:active { transform: translateY(4px); box-shadow: inset 0 0 0 2px #000, 0 1px 0 #000; }
+  .knopf.vorlegen { background: linear-gradient(#7a0010, #2a0005); }
+  .knopf.vorlegen:not(:disabled) { animation: gluehknopf 1.2s ease-in-out infinite; }
+  @keyframes gluehknopf { 50% { box-shadow: inset 0 0 0 2px #000, 0 5px 0 #000, 0 0 30px rgba(255,60,0,.8); } }
+  .knopf:disabled { opacity: .4; filter: grayscale(.8); }
+  input { display: none; }
+
+  #fotos { margin-top: 16px; text-align: center; }
+  #fotos img { width: 58%; padding: 6px; background: #d9c08a; border: 2px solid #5a3a10; transform: rotate(-3deg);
+               box-shadow: 6px 6px 0 #000; }
+
+  /* Urteil */
+  #ergebnis { margin-top: 22px; padding: 14px 16px; display: none; color: #2a1606;
+              background: linear-gradient(#f3e3b5, #d4b97f); border: 2px solid #5a3a10;
+              box-shadow: 6px 6px 0 #000, inset 0 0 20px rgba(90,58,16,.45); }
+  #ergebnis h2 { margin: 0; font: 900 30px/1 "Cinzel Decorative", serif; }
+  #ergebnis.no h2 { color: var(--blut); }
+  #ergebnis.ok h2 { color: #2d5a1e; }
+  #ergebnis .score { font: 800 15px "Cinzel", serif; letter-spacing: 1px; margin-top: 4px; }
+  #ergebnis ul, #ergebnis ol { margin: 10px 0 0; padding-left: 22px; }
+  #ergebnis canvas { display: block; width: 100%; margin: 10px 0 0; border: 3px solid #2a1606; }
+  #ergebnis li { margin: 3px 0; }
+  #ergebnis ul.erledigt { list-style: none; padding-left: 0; color: #2d5a1e; font-size: 16px; }
+  #ergebnis ul.erledigt::before { content: "Widerwillig anerkannt:"; display: block; font: 800 13px "Cinzel", serif; letter-spacing: 1px; }
+  #ergebnis ul.erledigt li::before { content: "✓ "; font-weight: 700; }
+  #ergebnis p { margin: 8px 0 0; }
+
+  .blitz { position: fixed; inset: 0; pointer-events: none; background: #ff2000; opacity: 0; z-index: 9; }
+  .blitz.an { animation: blitz .5s ease-out; }
+  @keyframes blitz { 0% { opacity: .55; } 100% { opacity: 0; } }
+
+  @media (prefers-reduced-motion: reduce) {
+    .tyrann, .aufstieg, .glanz, .funke, .flamme, .blase, .wappen, .knopf { animation-duration: 0s !important; animation-iteration-count: 1 !important; }
+    .funke { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="blitz" id="blitz"></div>
+<main>
+  <p class="motto">Sein Reich. Seine Ordnung.</p>
+
+  <div class="buehne" id="buehne">
+    <svg class="thron" viewBox="0 0 400 300" aria-hidden="true">
+      <defs><linearGradient id="eisen" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5b5650"/><stop offset="1" stop-color="#141211"/></linearGradient></defs>
+      <g fill="url(#eisen)" stroke="#000" stroke-width="1.5">
+        <path d="M110,300 V110 Q110,40 200,8 Q290,40 290,110 V300 Z"/>
+        <path d="M72,300 V120 L86,70 L100,120 V300 Z"/><path d="M300,300 V120 L314,70 L328,120 V300 Z"/>
+        <rect x="56" y="210" width="288" height="90" rx="4"/>
+      </g>
+      <g fill="none" stroke="#7a3a10" stroke-width="3" opacity=".8">
+        <path d="M135,200 V115 Q135,62 200,36 Q265,62 265,115 V200"/>
+      </g>
+      <g fill="#ff5a00" opacity=".55">
+        <circle cx="86" cy="96" r="4"/><circle cx="314" cy="96" r="4"/><circle cx="200" cy="30" r="5"/>
+      </g>
+    </svg>
+    <div class="glanz"></div>
+    <div class="blase" id="blase">RÄUM AUF!</div>
+    <div class="aufstieg">
+      <div class="sprung-ebene" id="sprung">
+        <div class="tyrann" id="tyrann">
+          <img id="figur" src="figur.svg" alt="" draggable="false">
+          <div class="braue l"></div><div class="braue r"></div>
+          <div class="auge l"></div><div class="auge r"></div>
+          <div class="mund"></div>
+        </div>
+      </div>
+    </div>
+    <div class="flammen" aria-hidden="true">
+      <i class="flamme"></i><i class="flamme"></i><i class="flamme"></i><i class="flamme"></i><i class="flamme"></i>
+      <i class="flamme"></i><i class="flamme"></i><i class="flamme"></i><i class="flamme"></i><i class="flamme"></i>
+    </div>
+    <div class="glut" id="glut" aria-hidden="true"></div>
+  </div>
+  <div class="name">Der Aufräum-Tyrann</div>
+
+  <div class="knoepfe">
+    <label class="knopf" id="hinzu"><span id="hinzu-text">BEWEIS</span><input id="kamera" type="file" accept="image/*" capture="environment"></label>
+    <button class="knopf vorlegen" id="pruefen" disabled>VORLEGEN</button>
+  </div>
+  <div id="fotos"></div>
+  <div id="ergebnis"></div>
+</main>
+<script>
+  const MAX = 1;
+  const kamera = document.getElementById('kamera');
+  const hinzuText = document.getElementById('hinzu-text');
+  const fotosEl = document.getElementById('fotos');
+  const pruefen = document.getElementById('pruefen');
+  const ergebnis = document.getElementById('ergebnis');
+  const tyrann = document.getElementById('tyrann');
+  const buehne = document.getElementById('buehne');
+  const sprungEbene = document.getElementById('sprung');
+  const blase = document.getElementById('blase');
+  const figur = document.getElementById('figur');
+  let bilder = [];
+  // Neu laden = neue Sitzung: Claude vergleicht nur mit Fotos aus derselben Sitzung.
+  const SITZUNG = Date.now().toString(36) + Math.random().toString(36).slice(2);
+
+  // Standard ist die Zeichnung figur.svg. Liegt ein eigenes Bild im Ordner, wird es benutzt:
+  // zuerst figur-frei.png (freigestellt), sonst figur.webp (Foto, grob ausgeschnitten).
+  const frei = new Image();
+  frei.onload = () => { if (frei.naturalWidth) { figur.classList.remove('schere'); figur.src = frei.src; } };
+  frei.onerror = () => {
+    const foto = new Image();
+    foto.onload = () => { if (foto.naturalWidth) { figur.classList.add('schere'); figur.src = foto.src; } };
+    foto.src = 'figur.webp';
+  };
+  frei.src = 'figur-frei.png';
+
+  const SPRUECHE = [
+    'RÄUM AUF!', 'ICH SEHE ALLES.', 'MEIN REICH, MEINE REGELN.',
+    'ORDNUNG ODER VERDAMMNIS!', 'EIN TYRANN VERGISST KEINE SOCKE.',
+    'WAS AM BODEN LIEGT, GEHÖRT DEM CHAOS.', 'DIE TASSEN WOLLEN HEIM.', 'DER BODEN GEHÖRT MIR.',
+  ];
+
+  // Glut, die aus dem Feuer aufsteigt
+  const glut = document.getElementById('glut');
+  for (let i = 0; i < 28; i++) {
+    const f = document.createElement('span');
+    f.className = 'funke';
+    f.style.left = (5 + Math.random() * 90) + '%';
+    f.style.setProperty('--dx', (Math.random() * 80 - 40) + 'px');
+    f.style.animationDuration = (2.5 + Math.random() * 3.5) + 's';
+    f.style.animationDelay = (-Math.random() * 6) + 's';
+    glut.appendChild(f);
+  }
+
+  function stimmung(name) {
+    tyrann.classList.remove('wut', 'besiegt', 'pruefend');
+    buehne.classList.toggle('wut', name === 'wut');
+    if (name) tyrann.classList.add(name);
+  }
+
+  function sprung() {
+    sprungEbene.classList.remove('sprung');
+    void sprungEbene.offsetWidth;
+    sprungEbene.classList.add('sprung');
+    const blitz = document.getElementById('blitz');
+    blitz.classList.remove('an'); void blitz.offsetWidth; blitz.classList.add('an');
+  }
+
+  // Ab und zu springt der Tyrann auf die Kamera zu
+  (function lauern() {
+    setTimeout(() => {
+      if (!tyrann.classList.contains('besiegt') && !matchMedia('(prefers-reduced-motion: reduce)').matches) sprung();
+      lauern();
+    }, 9000 + Math.random() * 9000);
+  })();
+
+  function sag(text, sprechen = true) {
+    blase.textContent = text;
+    blase.classList.toggle('lang', text.length > 40);
+    tyrann.classList.add('spricht');
+    clearTimeout(sag.timer);
+    sag.timer = setTimeout(() => tyrann.classList.remove('spricht'), Math.max(900, text.length * 65));
+    if (!sprechen || !('speechSynthesis' in window)) return;
+    try {
+      const u = new SpeechSynthesisUtterance(text.toLowerCase());
+      u.lang = 'de-DE'; u.pitch = 0.1; u.rate = 0.85;
+      const stimme = speechSynthesis.getVoices().find(v => v.lang.startsWith('de'));
+      if (stimme) u.voice = stimme;
+      u.onend = () => tyrann.classList.remove('spricht');
+      speechSynthesis.cancel();
+      speechSynthesis.speak(u);
+    } catch (e) {}
+  }
+
+  tyrann.addEventListener('click', () => {
+    stimmung('wut');
+    sprung();
+    sag(SPRUECHE[Math.floor(Math.random() * SPRUECHE.length)]);
+    setTimeout(() => stimmung(), 1600);
+  });
+
+  kamera.addEventListener('change', async () => {
+    const datei = kamera.files[0];
+    kamera.value = '';
+    if (!datei) return;
+    try {
+      const bild = await verkleinern(datei);
+      bilder = bilder.length >= MAX ? [bild] : [...bilder, bild];
+      fotosEl.innerHTML = '';
+      bilder.forEach(b => { const img = document.createElement('img'); img.src = b; fotosEl.appendChild(img); });
+      ergebnis.style.display = 'none';
+      stimmung();
+      sag('ZEIG HER.', false);
+      aktualisieren();
+    } catch (e) {
+      zeigeFehler(e.message);
+    }
+  });
+
+  pruefen.addEventListener('click', async () => {
+    pruefen.disabled = true;
+    stimmung('pruefend');
+    sag('ICH PRÜFE …');
+    try {
+      const antwort = await fetch('/pruefen', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ bilder, sitzung: SITZUNG }),
+        signal: AbortSignal.timeout(90000),
+      });
+      const daten = await antwort.json();
+      if (daten.fehler) {
+        zeigeFehler(daten.fehler);
+      } else {
+        zeigeUrteil(daten, bilder[0]);
+        bilder = [];
+        fotosEl.innerHTML = '';
+      }
+    } catch (e) {
+      zeigeFehler('Keine Antwort von der Schatzkiste. Bitte nochmal versuchen.');
+    } finally {
+      aktualisieren();
+    }
+  });
+
+  function aktualisieren() {
+    pruefen.disabled = bilder.length === 0;
+    hinzuText.textContent = bilder.length ? 'NEU' : 'BEWEIS';
+  }
+
+  function verkleinern(datei) {
+    return new Promise((fertig, fehler) => {
+      const img = new Image();
+      const url = URL.createObjectURL(datei);
+      img.onload = () => {
+        const faktor = Math.min(1, 1600 / Math.max(img.width, img.height));
+        const c = document.createElement('canvas');
+        c.width = Math.round(img.width * faktor);
+        c.height = Math.round(img.height * faktor);
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        URL.revokeObjectURL(url);
+        fertig(c.toDataURL('image/jpeg', 0.85));
+      };
+      img.onerror = () => fehler(new Error('Das Foto ließ sich nicht lesen.'));
+      img.src = url;
+    });
+  }
+
+  function zeigeUrteil(d, foto) {
+    ergebnis.className = d.bestanden ? 'ok' : 'no';
+    ergebnis.innerHTML = '';
+    neu('h2', d.bestanden ? 'BEGNADIGT' : 'VERURTEILT');
+    neu('div', `Urteil: ${d.punkte}/100`).className = 'score';
+    if (foto && d.markierungen && d.markierungen.length) markiertesFoto(foto, d.markierungen);
+    if (d.erledigt && d.erledigt.length) {
+      const ul = neu('ul');
+      ul.className = 'erledigt';
+      d.erledigt.forEach(t => { const li = document.createElement('li'); li.textContent = t; ul.appendChild(li); });
+    }
+    if (d.bestanden) {
+      const kiste = {
+        offen: 'Die Kiste ist offen.',
+        dummy: 'Testmodus: Hier würde die Kiste jetzt aufgehen.',
+        fehler: 'Die Kiste hat nicht reagiert. Bitte am Schloss nachsehen.',
+      }[d.box];
+      if (kiste) neu('p', kiste);
+      stimmung('besiegt');
+    } else {
+      if (d.fehlt.length) {
+        const ol = neu('ol');
+        d.fehlt.forEach(t => { const li = document.createElement('li'); li.textContent = t; ol.appendChild(li); });
+      }
+      stimmung('wut');
+      sprung();
+    }
+    sag(d.kommentar || (d.bestanden ? 'NA GUT.' : 'RÄUM AUF!'));
+    ergebnis.style.display = 'block';
+  }
+
+  // Zeichnet Claudes Rechtecke (Tausendstel der Bildgröße) mit der Nummer der Auflage ins Foto.
+  function markiertesFoto(foto, markierungen) {
+    const c = neu('canvas');
+    const img = new Image();
+    img.onload = () => {
+      c.width = img.width;
+      c.height = img.height;
+      const g = c.getContext('2d');
+      g.drawImage(img, 0, 0);
+      const r = Math.max(14, img.width / 40);
+      g.lineWidth = Math.max(4, img.width / 160);
+      g.font = `bold ${Math.round(r * 1.2)}px Cinzel, serif`;
+      g.textAlign = 'center';
+      g.textBaseline = 'middle';
+      for (const m of markierungen) {
+        const x = m.x / 1000 * img.width, y = m.y / 1000 * img.height;
+        g.strokeStyle = '#d10f0f';
+        g.strokeRect(x, y, m.breite / 1000 * img.width, m.hoehe / 1000 * img.height);
+        const kx = Math.min(Math.max(x, r), img.width - r), ky = Math.min(Math.max(y, r), img.height - r);
+        g.fillStyle = '#d10f0f';
+        g.beginPath(); g.arc(kx, ky, r, 0, 2 * Math.PI); g.fill();
+        g.fillStyle = '#fff';
+        g.fillText(String(m.punkt), kx, ky + 1);
+      }
+    };
+    img.src = foto;
+  }
+
+  function zeigeFehler(text) {
+    ergebnis.className = 'no';
+    ergebnis.innerHTML = '';
+    neu('p', text);
+    ergebnis.style.display = 'block';
+    stimmung();
+    sag('MEINE BOTEN SIND VERSCHOLLEN.', false);
+  }
+
+  function neu(tag, text) {
+    const el = document.createElement(tag);
+    if (text !== undefined) el.textContent = text;
+    ergebnis.appendChild(el);
+    return el;
+  }
+</script>
+</body>
+</html>
