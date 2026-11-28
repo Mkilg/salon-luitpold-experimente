@@ -221,3 +221,10 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Salon Luitpold: nie hochladen (Schlüssel, Verlauf, eigene Fotos)
+*.env
+schatzkiste/verlauf.jsonl
+schatzkiste/figur.webp
+schatzkiste/figur-frei.png
+.DS_Store

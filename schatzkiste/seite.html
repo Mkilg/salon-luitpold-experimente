@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Schatzkiste</title>
+<style>
+  :root { --bg: #f6f4ef; --fg: #1d1d1b; --mut: #6b6b66; --ok: #2f7d4f; --no: #b3412e; --card: #ffffff; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #141413; --fg: #f1efe8; --mut: #a3a29b; --ok: #6cc08b; --no: #e07a64; --card: #1f1f1d; }
+  }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 17px/1.45 -apple-system, system-ui, sans-serif; }
+  main { max-width: 480px; margin: 0 auto; padding: 24px 16px 40px; }
+  h1 { font-size: 28px; margin: 8px 0 20px; }
+  .knopf { display: block; width: 100%; box-sizing: border-box; text-align: center; padding: 18px;
+           border-radius: 14px; font: 600 19px -apple-system, system-ui, sans-serif; cursor: pointer; border: 0; margin-top: 12px; }
+  .haupt { background: var(--fg); color: var(--bg); }
+  .neben { background: transparent; color: var(--fg); border: 2px solid var(--fg); }
+  .knopf:disabled { opacity: .35; }
+  input { display: none; }
+  #fotos { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 16px; }
+  #fotos img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 8px; }
+  #ergebnis { margin-top: 20px; padding: 16px; border-radius: 12px; background: var(--card); display: none; }
+  #ergebnis.ok { border-left: 6px solid var(--ok); }
+  #ergebnis.no { border-left: 6px solid var(--no); }
+  #ergebnis h2 { margin: 0 0 6px; font-size: 21px; }
+  #ergebnis ul, #ergebnis ol { padding-left: 22px; margin: 8px 0; }
+  #ergebnis canvas { width: 100%; border-radius: 8px; margin: 8px 0 4px; display: block; }
+  .mut { color: var(--mut); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Schatzkiste</h1>
+  <label class="knopf neben" id="hinzu">Foto hinzufügen<input id="kamera" type="file" accept="image/*" capture="environment"></label>
+  <div id="fotos"></div>
+  <button class="knopf haupt" id="pruefen" disabled>Prüfen lassen</button>
+  <div id="ergebnis"></div>
+</main>
+<script>
+  const MAX = 1;
+  const kamera = document.getElementById('kamera');
+  const hinzu = document.getElementById('hinzu');
+  const fotosEl = document.getElementById('fotos');
+  const pruefen = document.getElementById('pruefen');
+  const ergebnis = document.getElementById('ergebnis');
+  let bilder = [];
+  // Neu laden = neue Sitzung: Claude vergleicht nur mit Fotos aus derselben Sitzung.
+  const SITZUNG = Date.now().toString(36) + Math.random().toString(36).slice(2);
+
+  kamera.addEventListener('change', async () => {
+    const datei = kamera.files[0];
+    kamera.value = '';
+    if (!datei) return;
+    try {
+      const bild = await verkleinern(datei);
+      bilder.push(bild);
+      const img = document.createElement('img');
+      img.src = bild;
+      fotosEl.appendChild(img);
+      ergebnis.style.display = 'none';
+      aktualisieren();
+    } catch (e) {
+      zeigeFehler(e.message);
+    }
+  });
+
+  pruefen.addEventListener('click', async () => {
+    pruefen.disabled = true;
+    hinzu.style.pointerEvents = 'none';
+    pruefen.textContent = 'Claude schaut sich das an …';
+    try {
+      const antwort = await fetch('/pruefen', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ bilder, sitzung: SITZUNG }),
+        signal: AbortSignal.timeout(90000),
+      });
+      const daten = await antwort.json();
+      if (daten.fehler) {
+        zeigeFehler(daten.fehler);
+      } else {
+        zeigeUrteil(daten, bilder[0]);
+        bilder = [];
+        fotosEl.innerHTML = '';
+      }
+    } catch (e) {
+      zeigeFehler('Keine Antwort von der Schatzkiste. Bitte nochmal versuchen.');
+    } finally {
+      pruefen.textContent = 'Prüfen lassen';
+      hinzu.style.pointerEvents = '';
+      aktualisieren();
+    }
+  });
+
+  function aktualisieren() {
+    pruefen.disabled = bilder.length === 0;
+    hinzu.style.display = bilder.length >= MAX ? 'none' : '';
+    hinzu.firstChild.textContent = bilder.length ? 'Noch ein Foto' : 'Foto hinzufügen';
+  }
+
+  function verkleinern(datei) {
+    return new Promise((fertig, fehler) => {
+      const img = new Image();
+      const url = URL.createObjectURL(datei);
+      img.onload = () => {
+        const faktor = Math.min(1, 1600 / Math.max(img.width, img.height));
+        const c = document.createElement('canvas');
+        c.width = Math.round(img.width * faktor);
+        c.height = Math.round(img.height * faktor);
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        URL.revokeObjectURL(url);
+        fertig(c.toDataURL('image/jpeg', 0.85));
+      };
+      img.onerror = () => fehler(new Error('Das Foto ließ sich nicht lesen.'));
+      img.src = url;
+    });
+  }
+
+  function zeigeUrteil(d, foto) {
+    ergebnis.className = d.bestanden ? 'ok' : 'no';
+    ergebnis.innerHTML = '';
+    neu('h2', d.bestanden ? `Bestanden · ${d.punkte} Punkte` : `Noch nicht · ${d.punkte} Punkte`);
+    if (foto && d.markierungen && d.markierungen.length) markiertesFoto(foto, d.markierungen);
+    if (d.erledigt && d.erledigt.length) {
+      neu('p', 'Seit dem letzten Foto erledigt:').className = 'mut';
+      const ul = neu('ul');
+      ul.style.cssText = 'list-style: none; padding-left: 0;';
+      d.erledigt.forEach(t => { const li = document.createElement('li'); li.textContent = '✓ ' + t; ul.appendChild(li); });
+    }
+    if (d.bestanden) {
+      const box = {
+        offen: 'Die Schatzkiste ist offen.',
+        dummy: 'Testmodus: Hier würde die Box jetzt aufgehen.',
+        fehler: 'Die Box hat nicht reagiert. Bitte am Schloss nachsehen.',
+      }[d.box];
+      if (box) neu('p', box);
+    } else if (d.fehlt.length) {
+      const ol = neu('ol');
+      d.fehlt.forEach(t => { const li = document.createElement('li'); li.textContent = t; ol.appendChild(li); });
+    }
+    neu('p', d.kommentar).className = 'mut';
+    ergebnis.style.display = 'block';
+  }
+
+  // Zeichnet Claudes Rechtecke (Tausendstel der Bildgröße) mit der Nummer der Auflage ins Foto.
+  function markiertesFoto(foto, markierungen) {
+    const c = neu('canvas');
+    const img = new Image();
+    img.onload = () => {
+      c.width = img.width;
+      c.height = img.height;
+      const g = c.getContext('2d');
+      g.drawImage(img, 0, 0);
+      const linie = Math.max(4, img.width / 160);
+      const r = Math.max(14, img.width / 40);
+      g.lineWidth = linie;
+      g.font = `bold ${Math.round(r * 1.2)}px -apple-system, system-ui, sans-serif`;
+      g.textAlign = 'center';
+      g.textBaseline = 'middle';
+      for (const m of markierungen) {
+        const x = m.x / 1000 * img.width, y = m.y / 1000 * img.height;
+        const b = m.breite / 1000 * img.width, h = m.hoehe / 1000 * img.height;
+        g.strokeStyle = '#ff2d2d';
+        g.strokeRect(x, y, b, h);
+        const kx = Math.min(Math.max(x, r), img.width - r), ky = Math.min(Math.max(y, r), img.height - r);
+        g.fillStyle = '#ff2d2d';
+        g.beginPath(); g.arc(kx, ky, r, 0, 2 * Math.PI); g.fill();
+        g.fillStyle = '#fff';
+        g.fillText(String(m.punkt), kx, ky + 1);
+      }
+    };
+    img.src = foto;
+  }
+
+  function zeigeFehler(text) {
+    ergebnis.className = 'no';
+    ergebnis.innerHTML = '';
+    neu('p', text);
+    ergebnis.style.display = 'block';
+  }
+
+  function neu(tag, text) {
+    const el = document.createElement(tag);
+    if (text !== undefined) el.textContent = text;
+    ergebnis.appendChild(el);
+    return el;
+  }
+</script>
+</body>
+</html>
