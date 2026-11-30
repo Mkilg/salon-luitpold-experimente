@@ -9,4 +9,4 @@ Zwei kurze Videos über ein Matheproblem aus der Welt der Kacheln: die **Heesch-
 
 Auf GitHub öffnest du ein Video mit einem Klick auf den Dateinamen. Ist es zu groß für die Vorschau, lädst du es mit „Download“ herunter.
 
-> Ein experimentelles, privates Projekt. Kein Produkt, kein Projekt des BR oder der ARD. Die Hinweise auf der [Startseite](../) gelten auch hier.
+> Ein experimentelles, privates Projekt von Fritz Espenlaub. Kein Produkt, kein Projekt des BR oder der ARD. Die Hinweise auf der [Startseite](../) gelten auch hier.
