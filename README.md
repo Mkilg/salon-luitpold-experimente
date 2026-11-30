@@ -9,6 +9,7 @@ Zum Teilen von Quitschquatsch aus unserer Live-Podcastfolge im Salon Luitpold in
 |---|---|---|
 | [**FRITS**](frits/) | Ein Spiel gegen den Papierkram: Aus Notizen, Mails und Fotos werden Rechnungen. Namen und Adressen werden auf deinem Gerät geschwärzt, bevor eine KI den Text sieht. Von Marie Kilg. | [Im Browser](https://mkilg.github.io/FRITS/) · [Mini-Kurs „Erst schwärzen, dann fragen“](https://mkilg.github.io/FRITS/mini/) · [alles zu FRITS](frits/) |
 | [**Schatzkiste**](schatzkiste/) | Eine Kiste mit Bluetooth-Schloss, die erst aufgeht, wenn Claude auf einem Foto sieht, dass aufgeräumt ist. Mit einem strengen Aufräum-Tyrannen als Webseite. Von Gregor Schmalzried. | Zum Nachbauen, braucht einen Computer, einen Claude-Schlüssel und (wenn sie wirklich aufgehen soll) ein TTLock-Schloss: [Anleitung](schatzkiste/) |
+| [**Matheproblem**](Matheproblem/) | Zwei kurze Videos („Sieben Ringe“) über die Heesch-Zahl, ein Rätsel aus der Welt der Kacheln, und ein Experiment, bei dem mehrere KIs gemeinsam daran arbeiten. Von Fritz Espenlaub. | [Videos ansehen](Matheproblem/) |
 
 ## So findest du dich zurecht
 
@@ -16,7 +17,8 @@ Zum Teilen von Quitschquatsch aus unserer Live-Podcastfolge im Salon Luitpold in
 salon-luitpold-experimente/
 ├── README.md        ← diese Seite: Überblick und Hinweise für alle Projekte
 ├── frits/           ← Wegweiser zu FRITS (FRITS selbst lebt in seinem eigenen Repository)
-└── schatzkiste/     ← die Schatzkiste: Programm, Webseiten, Hausordnung und Anleitung
+├── schatzkiste/     ← die Schatzkiste: Programm, Webseiten, Hausordnung und Anleitung
+└── Matheproblem/    ← zwei Videos „Sieben Ringe“
 ```
 
 Jedes Projekt hat in seinem Ordner eine eigene Anleitung. Fang dort an.
@@ -35,6 +37,7 @@ Jedes Projekt hat in seinem Ordner eine eigene Anleitung. Fang dort an.
 
 - **FRITS:** [MIT-Lizenz](https://github.com/Mkilg/FRITS/blob/main/LICENSE), Details im [FRITS-Repository](https://github.com/Mkilg/FRITS#lizenzen).
 - **Schatzkiste:** [MIT-Lizenz](schatzkiste/LICENSE), Gregor Schmalzried.
+- **Matheproblem:** Die Videos sind von Fritz Espenlaub. Bitte nicht ohne Nachfrage weiterverwenden.
 - **Diese Übersicht:** [MIT-Lizenz](LICENSE), Marie Kilg.
 
 Die Programme benutzen fremde Bibliotheken (zum Beispiel `anthropic` und `ttlock-ble`), die unter ihren eigenen Lizenzen stehen und beim Installieren aus dem Internet geladen werden.
